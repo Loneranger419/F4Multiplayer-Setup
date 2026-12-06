@@ -23,8 +23,8 @@ Install in this order.
 installed on the original PC. The whole group updates together: **everyone in a session needs the same
 F4Multiplayer version**, and should have the same content mods (plugins). Before installing a newer file, still
 check on its Nexus page that it supports the game version in use (see the
-[rules for the agent](../AGENTS.md#rules-for-the-agent)). [scripts.md](scripts.md) has the script that checks
-for updates.
+[rules for the agent](../AGENTS.md#rules-for-the-agent)). The [launcher](launcher.md) shows what's missing
+or out of date and installs it.
 
 **Don't install Buffout 4 or "Buffout 4 NG"** (Nexus 47359 / 64880): its page says it doesn't support the
 Anniversary Edition (1.11.x) and points to Addictol instead. Addictol's page lists Buffout 4, X-Cell, Mentats
@@ -92,12 +92,17 @@ and several small fix mods as "do not use alongside"; check that list before add
 
 Download and install the [mod list](#mod-list), in order. Then apply the [game settings](#game-settings).
 
+The [launcher](launcher.md) can do most of this: `python f4m.py` lists each mod as missing, takes F4Multiplayer
+and Addictol from GitHub, picks the others up from the Downloads folder once you've downloaded them from Nexus,
+puts the files in the places the table gives, and has a fix button for each game setting. Installing by hand
+with the table works the same.
+
 ### 3. Verify
 
 - `Game\f4se_loader.exe` and `Game\f4se_1_11_240.dll` are in place, and `Data\F4SE\Plugins\` holds
   `F4Multiplayer.dll`, `version-1-11-240-0.bin`, `Addictol.dll`, `AddictolCrashLogger.dll`, `Fallout4.pdb`,
   `HighFPSPhysicsFix.dll` and `mcm.dll`.
-- `scripts\check-mod-updates.ps1` ([scripts.md](scripts.md)) reports every mod "up to date" and no game warnings.
+- `python f4m.py --check` ([launcher.md](launcher.md)) reports every mod "up to date" and every game check "ok".
 - The user starts the game with `f4se_loader.exe` and reaches the main menu. Then check
   `Documents\My Games\Fallout4\F4SE\`:
   - `f4se.log`: every plugin above listed as loaded, none refused.
@@ -112,7 +117,8 @@ place, named `Fallout4Launcher.exe`. Steam's Play button, and a game that a frie
 both run with F4SE (verified: `F4Multiplayer.log` shows "Steam's overlay is in the game"). Side effects: the
 vanilla launcher and its Options window are gone (which also stops it rewriting `Fallout4Prefs.ini`), and
 **every Steam update or file verification puts the original launcher back**, so redo the swap after those.
-To undo: delete the copy and rename the original back.
+To undo: delete the copy and rename the original back. The [launcher](launcher.md) notices a swap that Steam
+undid and redoes it with one button.
 
 ## Optional: graphics (per player, doesn't affect multiplayer)
 

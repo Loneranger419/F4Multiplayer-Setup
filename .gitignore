@@ -1,2 +1,7 @@
-# This PC's settings, written by the scripts on their first run. Never commit it: it describes one PC.
+# This PC's settings, backups, downloads and log, written by the launcher. Never commit them: they describe one PC.
+local/
+# The settings file of the old PowerShell scripts (version 1).
 settings.json
+
+__pycache__/
+*.pyc
