@@ -15,6 +15,7 @@ through Steam.
 | Path | Read it when |
 |---|---|
 | `AGENTS.md` | Always: rules for the agent and the target state (this file) |
+| [`README.md`](README.md) | The overview for people; keep it in step when the docs or scripts change |
 | [`docs/setup.md`](docs/setup.md) | Installing or updating: mod list, game settings, install steps, verify, launcher swap, graphics, undo |
 | [`docs/scripts.md`](docs/scripts.md) | Checking for updates, or changing the scripts: options, `settings.json`, versioning rules |
 | [`docs/troubleshooting.md`](docs/troubleshooting.md) | The game hangs, crashes or a plugin doesn't load |
