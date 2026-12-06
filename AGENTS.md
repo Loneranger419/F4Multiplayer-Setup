@@ -9,22 +9,23 @@ supported by F4SE, so they can't run this.
 
 ## Where things are
 
-This repo is kept apart from the game: clone it anywhere, not into the Fallout 4 folder. The scripts find the game
-through Steam.
+This repo is kept apart from the game: clone it anywhere, not into the Fallout 4 folder. The launcher finds the
+game through Steam.
 
 | Path | Read it when |
 |---|---|
 | `AGENTS.md` | Always: rules for the agent and the target state (this file) |
-| [`README.md`](README.md) | The overview for people; keep it in step when the docs or scripts change |
+| [`README.md`](README.md) | The overview for people; keep it in step when the docs or the launcher change |
 | [`docs/setup.md`](docs/setup.md) | Installing or updating: mod list, game settings, install steps, verify, launcher swap, graphics, undo |
-| [`docs/scripts.md`](docs/scripts.md) | Checking for updates, or changing the scripts: options, `settings.json`, versioning rules |
+| [`docs/launcher.md`](docs/launcher.md) | Checking for or installing updates, or changing the launcher's code: the window, terminal options, what an install does, `local/`, versioning rules |
 | [`docs/troubleshooting.md`](docs/troubleshooting.md) | The game hangs, crashes or a plugin doesn't load |
 | [`docs/playing.md`](docs/playing.md) | Hosting or joining a session; which other mods to hold off on |
 | [`docs/build.md`](docs/build.md) | The user asks for a character build or which perks to take (settlement leader rifleman) |
 | [`docs/pipboy-app.md`](docs/pipboy-app.md) | The user asks about Bethesda's Pip-Boy phone app or a second screen |
 | [`docs/history.md`](docs/history.md) | Context: how the original PC got to this state |
-| `scripts/` | `check-mod-updates.ps1` and the shared `Common.ps1` (see `docs/scripts.md`) |
-| `settings.json` | This PC's settings, written by the scripts on their first run. **Never committed** (`.gitignore`) |
+| `f4m.py`, `launcher.pyw`, `f4msetup/` | The launcher (Python 3.9+, standard library only): `python f4m.py` opens the window, `python f4m.py --check` prints the status |
+| `tests/` | The launcher's unit tests: `python -m unittest discover -s tests -t tests` |
+| `local/` | This PC's settings, backups and log, written by the launcher. **Never committed** (`.gitignore`) |
 
 ## Rules for the agent
 
@@ -39,13 +40,18 @@ through Steam.
 - **Check each mod's Nexus page for game-version support before installing it.** F4SE plugins (`.dll`) built for
   an older game version (1.10.163 "OG" or 1.10.984 "NG") either don't load or crash on 1.11.240 ("AE").
 - **Install the newest version of each mod**, not a pinned one, and keep the group on the same F4Multiplayer
-  version. `scripts/check-mod-updates.ps1` shows what's out of date.
+  version. `python f4m.py --check` shows what's out of date and changes nothing.
 - Extract each archive into its own new, empty folder outside the game folder, look at what's in it, then copy
   only the files that belong in the game. Verify the copy (file hashes) afterwards.
 - Don't hand the user a "done" until you've checked: the game version, the files in place, and (after the user
   launches once) the logs listed under [Verify](docs/setup.md#3-verify).
-- When changing the scripts, follow the versioning rules in [docs/scripts.md](docs/scripts.md#versioning) and test
-  on both Windows PowerShell 5.1 and PowerShell 7. Never commit `settings.json`.
+- **Updating a mod that's already installed:** prefer the launcher's installer (`python f4m.py --update`, or the
+  window) over copying files by hand. It refuses archives whose layout it doesn't know, backs up what it
+  replaces, keeps the user's settings files and can undo. It installs only after the user agrees; don't pass
+  `--yes` unless the user asked for that update.
+- When changing the launcher, follow [docs/launcher.md](docs/launcher.md#for-changes-to-the-code): bump the version
+  numbers, keep it standard-library only, run the tests, and never point a test at the real game folder. Never
+  commit `local/`.
 
 ## Target state
 

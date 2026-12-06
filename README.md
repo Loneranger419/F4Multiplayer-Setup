@@ -5,38 +5,42 @@ so everyone in the group ends up with the same game version and the same mods. I
 
 - **A setup guide**: which mods to install and where their files go, the game settings that matter, how to clean
   up a game that was modded or downgraded before, and how to check it all worked.
-- **An update checker**: a PowerShell script that compares your installed mods with the newest files on Nexus Mods
-  and checks the game itself (pending Steam update, F4SE and Address Library matching the game version).
+- **A launcher**: one small Python program that checks your mods against the newest versions, asks whether to
+  install the updates, checks the game's settings and has a Play button that starts the game with F4SE.
 - **Notes** from real sessions: troubleshooting, hosting and joining, a co-op character build, and the Pip-Boy app.
 
 The guide is written so you can hand it to an AI coding agent (Claude Code, Codex and others read `AGENTS.md`)
 and ask it to bring your game to the same state. It works just as well read by a person.
 
-This repo contains no mod files. You download each mod yourself from Nexus Mods.
+This repo contains no mod files. The launcher takes F4Multiplayer and Addictol from their authors' GitHub
+releases; you download the other mods yourself from Nexus Mods.
+
+![The launcher: one update waiting, a Play button, the mod list and the game checks](docs/launcher.png)
 
 ## Requirements
 
-- Fallout 4 from **Steam** on Windows. Game Pass / Microsoft Store and Epic versions can't run F4SE, so they
-  can't run this setup.
+- Fallout 4 from **Steam**. Game Pass / Microsoft Store and Epic versions can't run F4SE, so they can't run
+  this setup. Tested on Windows 11; the launcher is written for Linux with Proton too, but that's untested.
 - All six official DLC (the free Creation Club items come with the game). The Unofficial Fallout 4 Patch needs them.
 - A Nexus Mods account, to download the mods.
-- Windows PowerShell 5.1 (built into Windows) or PowerShell 7, for the update checker.
+- [Python](https://www.python.org/downloads/) 3.9 or newer, for the launcher. It needs no extra packages.
 
 ## Quick start
 
 1. Clone or download this repo anywhere **outside** the Fallout 4 folder.
 2. Follow [docs/setup.md](docs/setup.md) from step 1, or ask your agent to follow [AGENTS.md](AGENTS.md).
-3. Check for mod updates whenever you like:
+3. From then on, start the game with the launcher: double-click `launcher.pyw`, or run
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\check-mod-updates.ps1
+   ```
+   python f4m.py
    ```
 
-   The first run asks a few questions: it finds the game through Steam and asks you to confirm it, and asks the
-   versions of two mods whose files don't record them. The answers go in `settings.json`, which stays on your PC
-   (git ignores it). See [docs/scripts.md](docs/scripts.md) for the options.
+   It finds the game through Steam (the first start asks you to confirm the folder), checks for updates, and
+   asks before installing anything. Replaced files are backed up and an install can be undone. Your settings
+   stay on your PC in `local/`, which git ignores. `python f4m.py --check` prints the same check in a terminal.
+   See [docs/launcher.md](docs/launcher.md) for everything it does.
 
-Everyone in a session needs the **same F4Multiplayer version**. When the checker shows an F4Multiplayer update,
+Everyone in a session needs the **same F4Multiplayer version**. When the launcher shows an F4Multiplayer update,
 the whole group updates.
 
 ## Documentation
@@ -45,7 +49,7 @@ the whole group updates.
 |---|---|
 | [AGENTS.md](AGENTS.md) | Rules for an agent doing the setup, and the target state |
 | [docs/setup.md](docs/setup.md) | Mod list, game settings, install steps, verifying, optional extras, undo |
-| [docs/scripts.md](docs/scripts.md) | The update checker, its settings file, and how the scripts are versioned |
+| [docs/launcher.md](docs/launcher.md) | The launcher: the window, terminal options, what an install does, how it's versioned |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Startup hangs, crashes, plugins that don't load |
 | [docs/playing.md](docs/playing.md) | Hosting and joining a session, and mods to hold off on |
 | [docs/build.md](docs/build.md) | A co-op character build: settlement leader rifleman |
@@ -59,7 +63,7 @@ F4Multiplayer itself is an alpha: back up your saves or start a fresh character.
 
 This is an unofficial community guide. It isn't affiliated with Bethesda, the F4Multiplayer authors or the
 authors of the other mods. Report problems with a mod to that mod's author, and problems with this guide or the
-scripts here.
+launcher here.
 
 ## License
 
