@@ -3,5 +3,7 @@ local/
 # The settings file of the old PowerShell scripts (version 1).
 settings.json
 
+# Python packages installed by the launch scripts, and Python's caches.
+.venv/
 __pycache__/
 *.pyc

@@ -10,12 +10,20 @@ nothing else: no packages to install.
 
 | How | What you get |
 |---|---|
-| Double-click `launcher.pyw` (Windows) | The window, without a console |
-| `python f4m.py` | The window |
-| `python f4m.py --check` | The same check as text in the terminal |
+| Double-click `launch.bat` (Windows) | The window, without a console |
+| `./launch.sh` (Linux) | The window |
+| `launch.bat --check` or `./launch.sh --check` | The same check as text in the terminal |
 
-On Linux, Tkinter is often a separate package (`python3-tk` on Debian/Ubuntu, `python3-tkinter` on Fedora). The
-terminal mode works without it.
+The launch scripts look for a Python that's new enough and say what to do when there isn't one. Options after
+the script's name are passed on (see [Terminal mode](#terminal-mode)). Without the scripts, `python f4m.py` does
+the same, and double-clicking `launcher.pyw` opens the window on Windows.
+
+On Linux, Tkinter is often a separate package (`python3-tk` on Debian/Ubuntu, `python3-tkinter` on Fedora);
+`launch.sh` tells you when it's missing. The terminal mode works without it.
+
+The launcher needs no Python packages today. If a later version does, they'll be listed in `requirements.txt`,
+and the launch scripts will then create a `.venv` folder next to themselves, install the packages there and
+start the launcher from it. Nothing is ever installed into your system Python.
 
 The first start finds Fallout 4 through Steam's library list and shows it with your Downloads folder to confirm.
 After that it asks nothing unless the game folder moves or a new version of the launcher adds a setting.
@@ -119,6 +127,7 @@ game through Steam. **It has only been tested on Windows 11.** On Linux, Steam h
 
 | File | What it is |
 |---|---|
+| `launch.bat`, `launch.sh` | Launch scripts: find Python, set up `.venv` when `requirements.txt` lists packages, start an entry point |
 | `f4m.py`, `launcher.pyw` | Entry points |
 | `f4msetup/__init__.py` | Version numbers |
 | `f4msetup/mods.py` | The mod list: where versions come from, install rules per mod |
@@ -131,7 +140,11 @@ game through Steam. **It has only been tested on Windows 11.** On Linux, Steam h
 | `tests/` | Unit tests against a fake game folder |
 
 Run the tests with `python -m unittest discover -s tests -t tests`. They build a fake game in a temp folder and
-never touch the real one or the network. Standard library only: don't add dependencies.
+never touch the real one or the network.
+
+Standard library only: don't add a dependency without a real need. If one is added, pin it in `requirements.txt`
+(`name==1.2.3`); the launch scripts install it into `.venv` on the next start. `launch.bat` is stored with CRLF
+line endings and `launch.sh` with LF (see `.gitattributes`); change one and you change the other.
 
 When a mod's archive layout changes, the install stops with the list of files it doesn't know. Add a rule (or an
 ignore pattern) for them in `f4msetup/mods.py` and a test in `tests/test_install.py`.

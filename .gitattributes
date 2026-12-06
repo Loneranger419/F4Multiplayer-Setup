@@ -1,0 +1,4 @@
+# Launch scripts must keep their line endings whatever the OS of the checkout or the download:
+# cmd.exe needs CRLF in batch files (stored as they are), sh needs LF.
+*.bat -text
+*.sh  text eol=lf

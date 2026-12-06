@@ -23,9 +23,10 @@ game through Steam.
 | [`docs/build.md`](docs/build.md) | The user asks for a character build or which perks to take (settlement leader rifleman) |
 | [`docs/pipboy-app.md`](docs/pipboy-app.md) | The user asks about Bethesda's Pip-Boy phone app or a second screen |
 | [`docs/history.md`](docs/history.md) | Context: how the original PC got to this state |
+| `launch.bat`, `launch.sh` | What users start: they find Python and run the launcher (and set up `.venv` if `requirements.txt` ever lists packages) |
 | `f4m.py`, `launcher.pyw`, `f4msetup/` | The launcher (Python 3.9+, standard library only): `python f4m.py` opens the window, `python f4m.py --check` prints the status |
 | `tests/` | The launcher's unit tests: `python -m unittest discover -s tests -t tests` |
-| `local/` | This PC's settings, backups and log, written by the launcher. **Never committed** (`.gitignore`) |
+| `local/`, `.venv/` | This PC's settings, backups and log, written by the launcher, and its Python packages if any. **Never committed** (`.gitignore`) |
 
 ## Rules for the agent
 

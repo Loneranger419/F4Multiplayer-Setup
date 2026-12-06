@@ -27,17 +27,18 @@ releases; you download the other mods yourself from Nexus Mods.
 
 ## Quick start
 
-1. Clone or download this repo anywhere **outside** the Fallout 4 folder.
+1. Download the newest [release](https://github.com/Loneranger419/F4Multiplayer-Setup/releases/latest)
+   ("Source code (zip)") and unpack it anywhere **outside** the Fallout 4 folder, or clone this repo.
 2. Follow [docs/setup.md](docs/setup.md) from step 1, or ask your agent to follow [AGENTS.md](AGENTS.md).
-3. From then on, start the game with the launcher: double-click `launcher.pyw`, or run
+3. From then on, start the game with the launcher:
 
-   ```
-   python f4m.py
-   ```
+   - **Windows**: double-click `launch.bat`
+   - **Linux**: run `./launch.sh`
 
    It finds the game through Steam (the first start asks you to confirm the folder), checks for updates, and
    asks before installing anything. Replaced files are backed up and an install can be undone. Your settings
-   stay on your PC in `local/`, which git ignores. `python f4m.py --check` prints the same check in a terminal.
+   stay on your PC in `local/`, which git ignores. `launch.bat --check` (or `./launch.sh --check`) prints the
+   same check in a terminal.
    See [docs/launcher.md](docs/launcher.md) for everything it does.
 
 Everyone in a session needs the **same F4Multiplayer version**. When the launcher shows an F4Multiplayer update,

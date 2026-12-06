@@ -1,0 +1,6 @@
+# Python packages the launcher needs beyond the standard library: one per line, with an exact version
+# (name==1.2.3). It needs none today.
+#
+# When this file lists a package, launch.bat and launch.sh create a .venv folder next to it, install the
+# packages there (nothing goes into the system Python) and start the launcher from it. They do it again
+# whenever this file changes.
