@@ -41,11 +41,14 @@ start "" %PYW% launcher.pyw
 exit /b 0
 
 :console
-%PY% f4m.py %*
-set "CODE=%errorlevel%"
+rem One block, which cmd reads whole before running it: --self-update may replace this file meanwhile.
 rem Double-clicked and something went wrong: keep the console open so the message can be read.
-if not "%CODE%"=="0" if "%~1"=="" pause
-exit /b %CODE%
+(
+    %PY% f4m.py %*
+    if errorlevel 1 if "%~1"=="" pause
+    rem "call" reads the exit code when this line runs, not when the block was read
+    call exit /b %%errorlevel%%
+)
 
 :nopython
 echo Python 3.9 or newer is needed, and it wasn't found.

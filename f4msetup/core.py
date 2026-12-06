@@ -11,7 +11,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import checks, game as gamemod, installer, mods as modlist, settings as settingsmod, sources, steam, versions
+from . import (checks, game as gamemod, installer, mods as modlist, selfupdate, settings as settingsmod, sources,
+               steam, versions)
 from .mods import GameInfo, Installed, Mod
 
 BACKUPS_DIR = settingsmod.LOCAL_DIR / "backups"
@@ -47,6 +48,8 @@ class Remote:
     releases: dict = field(default_factory=dict)     # "owner/repo" -> GithubRelease
     errors: list = field(default_factory=list)
     at: float = 0.0
+    app_update: Optional[selfupdate.AppUpdate] = None   # a newer release of this launcher
+    app_error: str = ""                                 # its check failed (doesn't count against the mod check)
 
     @property
     def ok(self) -> bool:
@@ -90,6 +93,10 @@ def fetch_remote() -> Remote:
             r.releases[repo] = sources.fetch_github_latest(repo)
         except sources.SourceError as e:
             r.errors.append(str(e))
+    try:
+        r.app_update = selfupdate.check()
+    except sources.SourceError as e:
+        r.app_error = str(e)
     return r
 
 
@@ -203,6 +210,34 @@ def install(ms: ModStatus, status: Status, settings: settingsmod.Settings,
         raise ActionError(str(e))
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        if downloaded:
+            try:
+                Path(downloaded).unlink()
+            except OSError:
+                pass
+
+
+def update_launcher(update: selfupdate.AppUpdate, say: Callable[[str], None] = lambda s: None,
+                    progress: Optional[Callable[[int, int], None]] = None) -> str:
+    """Downloads `update` and replaces this launcher's files with it. The caller restarts the launcher.
+    Raises ActionError; on failure the launcher's files are as they were."""
+    app_dir = settingsmod.REPO_ROOT
+    if selfupdate.is_git_checkout(app_dir):
+        raise ActionError("This launcher is a git clone: update it with git pull.")
+    downloaded = None
+    try:
+        say(f"Downloading launcher {update.version} from GitHub…")
+        downloaded = sources.download(update.download, DOWNLOADS_CACHE, progress)
+        result = selfupdate.apply(downloaded, app_dir, update.version, BACKUPS_DIR / "launcher",
+                                  TMP_DIR / "launcher-update", say)
+        msg = (f"Launcher updated from {result['from']} to {result['to']}. "
+               f"Old files backed up in {result['backup'].name}.")
+        log_line(msg)
+        return msg
+    except (selfupdate.UpdateError, sources.SourceError, OSError) as e:
+        log_line(f"FAILED launcher update to {update.version}: {e}")
+        raise ActionError(str(e))
+    finally:
         if downloaded:
             try:
                 Path(downloaded).unlink()
