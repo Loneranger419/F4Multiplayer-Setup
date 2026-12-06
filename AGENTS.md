@@ -53,6 +53,8 @@ game through Steam.
 - When changing the launcher, follow [docs/launcher.md](docs/launcher.md#for-changes-to-the-code): bump the version
   numbers, keep it standard-library only, run the tests, and never point a test at the real game folder. Never
   commit `local/`.
+- **A published GitHub release is offered to every user's launcher as an update.** Tag it `v` + `__version__`,
+  and ask the user before publishing one (see [Releases](docs/launcher.md#releases)).
 
 ## Target state
 

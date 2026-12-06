@@ -20,7 +20,7 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 from typing import Callable, Optional
 
-from . import APP_TITLE, __version__, core, game as gamemod, installer, mods as modlist
+from . import APP_TITLE, __version__, core, game as gamemod, installer, mods as modlist, selfupdate
 from . import settings as settingsmod, sources, steam, versions
 
 # ---------------------------------------------------------------------------------------------------------
@@ -329,9 +329,14 @@ class App:
         self.subtitle = label(head, "", look.f["small"], MUTED, anchor="w")
         self.subtitle.grid(row=1, column=0, sticky="w", pady=(px(2), 0))
         self.more_btn = ttk.Button(head, text="More  ▾", command=self._more_menu)
-        self.more_btn.grid(row=0, column=2, rowspan=2, sticky="e")
+        self.more_btn.grid(row=0, column=3, rowspan=2, sticky="e")
         self.check_btn = ttk.Button(head, text="Check again", command=self.check_updates)
-        self.check_btn.grid(row=0, column=1, rowspan=2, sticky="e", padx=(0, px(8)))
+        self.check_btn.grid(row=0, column=2, rowspan=2, sticky="e", padx=(0, px(8)))
+        # shown only when a newer release of the launcher itself is out
+        self.app_btn = ttk.Button(head, text="", command=self.update_launcher)    # plain: green is for the game
+        self.app_btn.grid(row=0, column=1, rowspan=2, sticky="e", padx=(0, px(8)))
+        self.app_btn.grid_remove()
+        Tooltip(self.app_btn, lambda: "A newer version of this launcher is out. Click to see what's new.", look)
 
         # top row: what needs doing | Play
         top = tk.Frame(outer, bg=BG)
@@ -504,6 +509,11 @@ class App:
             self.remote = remote if remote.ok or self.remote is None else self.remote
             for err in remote.errors:
                 self.say(f"Couldn't check: {err}", "warn")
+            if remote.app_update:
+                self.say(f"Launcher {remote.app_update.version} is out (you have {__version__}): "
+                         f"click Launcher {remote.app_update.version}, top right.", "info")
+            elif remote.app_error and remote.ok:
+                self.say(f"Couldn't check for a launcher update: {remote.app_error}")
             self.refresh()
             if remote.ok:
                 n = len(self.status.updates)
@@ -566,6 +576,12 @@ class App:
         self.subtitle.configure(text=f"Fallout 4 {st.game.version or '?'}   ·   {st.game.dir}")
         self.check_btn.configure(state="disabled" if (self.checking or self.busy) else "normal",
                                  text="Checking…" if self.checking else "Check again")
+        app = self.remote.app_update if self.remote else None
+        if app:
+            self.app_btn.configure(text=f"↑  Launcher {app.version}", state="disabled" if self.busy else "normal")
+            self.app_btn.grid()
+        else:
+            self.app_btn.grid_remove()
 
         # mods
         for m in st.mods:
@@ -889,6 +905,53 @@ class App:
                 self.say(f"Saves backed up to {path.name}.", "ok")
             self.render()
         self.run_bg(lambda: gamemod.backup_saves(self.status.dirs, core.BACKUPS_DIR), done, done)
+
+    def update_launcher(self):
+        u = self.remote.app_update if self.remote else None
+        if not u or self.busy:
+            return
+        notes = f"What's new in {u.version}\n\n{u.notes}" if u.notes else ""
+        if selfupdate.is_git_checkout(settingsmod.REPO_ROOT):
+            if Dialog(self.root, self.look, "Launcher update", f"Launcher {u.version} is out",
+                      f"You have {__version__}. This copy is a git clone, so it's updated with git: run git pull in "
+                      f"{settingsmod.REPO_ROOT}, then start the launcher again.", notes,
+                      ok="Open release page", cancel="Close", tone="info").show():
+                gamemod.open_url(u.page)
+            return
+        if not Dialog(self.root, self.look, "Launcher update", f"Update the launcher to {u.version}?",
+                      f"You have {__version__}. This downloads the release from GitHub, replaces the launcher's files "
+                      "and restarts it. Your settings, backups and log in local/ stay as they are, and the old files "
+                      "are backed up in local/backups/launcher.", notes, ok="Update and restart").show():
+            return
+        self.busy = "Updating the launcher…"
+        self.dismissed = False
+        self.render()
+
+        def work():
+            self.q.put(("progress", 0, 0))
+            return core.update_launcher(u, self.say_bg, lambda done, total: self.q.put(("progress", done, total)))
+
+        def done(msg):
+            self.say(msg, "ok")
+            try:
+                selfupdate.restart(settingsmod.REPO_ROOT)
+            except OSError as e:
+                self.busy = None
+                self.render()
+                Dialog(self.root, self.look, "Launcher update", "Updated, but it couldn't restart itself",
+                       f"{msg}\n\nClose this window and start the launcher again. ({e})", cancel=None,
+                       tone="warn").show()
+                self.root.destroy()
+                return
+            self.root.after(300, self.root.destroy)
+
+        def failed(e):
+            self.busy = None
+            self.say(str(e), "bad")
+            self.render()
+            Dialog(self.root, self.look, "Launcher update", "The launcher wasn't updated", str(e), cancel=None,
+                   tone="bad").show()
+        self.run_bg(work, done, failed)
 
     def undo_install(self):
         backups = installer.list_backups(core.BACKUPS_DIR)

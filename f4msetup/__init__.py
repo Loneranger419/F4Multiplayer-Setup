@@ -6,11 +6,12 @@ Versioning (see docs/launcher.md):
                    meaning, and add a migration step in settings.py.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 SETTINGS_SCHEMA = 2
 
 APP_NAME = "F4Multiplayer-Setup"
 APP_TITLE = "Fallout 4 Co-op Launcher"
+APP_REPO = "Loneranger419/F4Multiplayer-Setup"   # where the launcher's own releases are
 FO4_APPID = "377160"
 NEXUS_GAME_ID = 1151          # Fallout 4 on Nexus Mods
 NEXUS_GAME_DOMAIN = "fallout4"

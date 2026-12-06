@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import APP_NAME, __version__, core, settings as settingsmod, steam, versions
+from . import APP_NAME, __version__, core, selfupdate, settings as settingsmod, sources, steam, versions
 
 EXIT_OK, EXIT_ATTENTION, EXIT_FAILED = 0, 1, 2
 
@@ -90,6 +90,12 @@ def print_status(status: core.Status) -> None:
         for e in status.remote.errors:
             print(c(f"  Couldn't check: {e}", "warn"))
         print()
+    app = status.remote.app_update if status.remote else None
+    if app:
+        how = "update it with git pull" if selfupdate.is_git_checkout(settingsmod.REPO_ROOT) else \
+              "update it with --self-update"
+        print(c(f"  Launcher {app.version} is out (you have {__version__}): {how}.", "info"))
+        print()
     if any(m.mod.id == "f4mp" for m in status.updates):
         print(c("  Everyone in a co-op session needs the same F4Multiplayer version.", "warn"))
         print()
@@ -132,19 +138,56 @@ def cmd_update(status: core.Status, settings, assume_yes: bool) -> core.Status:
     return core.build_status(settings, status.remote)
 
 
+def cmd_self_update(assume_yes: bool) -> int:
+    """Updates the launcher itself. Runs on its own: the code that's loaded is replaced underneath it."""
+    try:
+        u = selfupdate.check()
+    except sources.SourceError as e:
+        print(c(f"Couldn't check for a launcher update: {e}", "bad"), file=sys.stderr)
+        return EXIT_FAILED
+    if not u:
+        print(c(f"The launcher is up to date ({__version__}).", "ok"))
+        return EXIT_OK
+    print(f"Launcher {__version__} -> {u.version}   {c(u.page, 'dim')}")
+    if u.notes:
+        print()
+        print(u.notes)
+        print()
+    if selfupdate.is_git_checkout(settingsmod.REPO_ROOT):
+        print(c(f"This copy is a git clone: update it with git pull in {settingsmod.REPO_ROOT}.", "warn"))
+        return EXIT_ATTENTION
+    if not assume_yes:
+        try:
+            answer = input("Update the launcher now? Your settings in local/ stay as they are. [y/N] ")
+        except EOFError:
+            answer = ""
+        if answer.strip().lower() not in ("y", "yes"):
+            print("Not updated.")
+            return EXIT_ATTENTION
+    try:
+        print(c(core.update_launcher(u, say=lambda s: print(c("  " + s, "dim"))), "ok"))
+    except core.ActionError as e:
+        print(c(f"The launcher wasn't updated: {e}", "bad"), file=sys.stderr)
+        return EXIT_FAILED
+    print("Start it again to use the new version.")
+    return EXIT_OK
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="f4m", description="Fallout 4 co-op launcher: checks the mods for updates, "
                                 "installs them and starts the game. Without options it opens the window.")
     p.add_argument("--check", action="store_true", help="print the status in the terminal and exit "
                    "(exit code 0 = all good, 1 = an update or a problem, 2 = the check failed)")
     p.add_argument("--update", action="store_true", help="check, then install the updates that are available")
-    p.add_argument("--yes", action="store_true", help="with --update: don't ask before installing")
+    p.add_argument("--yes", action="store_true", help="with --update or --self-update: don't ask first")
+    p.add_argument("--self-update", action="store_true", help="update the launcher itself to its newest release, "
+                   "then exit (a git clone is updated with git pull instead)")
     p.add_argument("--play", action="store_true", help="start the game with F4SE (after --check/--update if given)")
     p.add_argument("--game-dir", metavar="PATH", help="use this Fallout 4 folder for this run (not saved)")
     p.add_argument("--version", action="version", version=f"{APP_NAME} {__version__}")
     args = p.parse_args(argv)
 
-    if not (args.check or args.update or args.play):
+    if not (args.check or args.update or args.play or args.self_update):
         from . import gui
         return gui.run()
 
@@ -154,6 +197,10 @@ def main(argv=None) -> int:
             stream.reconfigure(errors="replace")
         except (AttributeError, ValueError):
             pass
+    if args.self_update:
+        if args.check or args.update or args.play:
+            print(c("--self-update runs on its own; start the launcher again for the rest.", "warn"))
+        return cmd_self_update(args.yes)
     try:
         settings = load_settings(args)
     except settingsmod.SettingsError as e:

@@ -38,8 +38,8 @@ releases; you download the other mods yourself from Nexus Mods.
    It finds the game through Steam (the first start asks you to confirm the folder), checks for updates, and
    asks before installing anything. Replaced files are backed up and an install can be undone. Your settings
    stay on your PC in `local/`, which git ignores. `launch.bat --check` (or `./launch.sh --check`) prints the
-   same check in a terminal.
-   See [docs/launcher.md](docs/launcher.md) for everything it does.
+   same check in a terminal. It also tells you when a new version of the launcher itself is out, and updates
+   itself when you agree. See [docs/launcher.md](docs/launcher.md) for everything it does.
 
 Everyone in a session needs the **same F4Multiplayer version**. When the launcher shows an F4Multiplayer update,
 the whole group updates.

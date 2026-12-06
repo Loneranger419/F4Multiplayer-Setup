@@ -51,6 +51,8 @@ After that it asks nothing unless the game folder moves or a new version of the 
 - **Activity** is what the launcher did, also kept in `local/launcher.log`.
 - **More** opens the game, logs, saves and backups folders, backs up the saves, installs a mod from a file you
   choose, undoes the last mod install, and opens the settings.
+- **↑ Launcher x.y.z** appears top right when a newer version of the launcher itself is out (see
+  [Updating the launcher](#updating-the-launcher)).
 
 Nothing is installed or fixed while Fallout 4 is running.
 
@@ -70,6 +72,31 @@ Nothing is installed or fixed while Fallout 4 is running.
 
 An F4SE update also refreshes the launcher swap, which is a copy of the F4SE loader.
 
+## Updating the launcher
+
+Each check also asks GitHub for this project's newest release. When it's newer than the launcher you have, a
+**↑ Launcher x.y.z** button appears top right; it shows what's new and offers **Update and restart**:
+
+1. The release's source zip is downloaded from GitHub and unpacked into a work folder in `local/`.
+2. The version inside it must be the one the release announced, or nothing is changed.
+3. Every launcher file that differs is replaced, after a copy of the old one is saved in
+   `local/backups/launcher/` (the three newest updates are kept). Old code files the new version no longer has
+   (in `f4msetup/` and `tests/`) are removed; any other file you put in the folder stays.
+4. If anything fails, the old files are put back.
+5. The launcher restarts as the new version.
+
+`local/` (settings, backups, log) and `.venv/` are never touched. GitHub's source zips carry no checksum: the
+download comes over HTTPS from GitHub, every file in the zip has its own CRC, and the version check above catches
+a wrong file.
+
+A copy cloned with git is never changed this way: the button then says to run `git pull`.
+
+In the terminal, `--check` mentions a launcher update and `--self-update` installs it.
+
+Versions up to 2.0.0 can't update themselves: download 2.1.0 or newer from the
+[releases page](https://github.com/Loneranger419/F4Multiplayer-Setup/releases) once, unpack it over the old folder
+(your `local/` folder stays), and it takes care of itself from then on.
+
 ## Terminal mode
 
 ```
@@ -82,7 +109,8 @@ python f4m.py --update --yes --play
 |---|---|
 | `--check` | Print the status and exit |
 | `--update` | Check, list what can be installed, ask, install. Mods that need a Nexus download are listed with their link |
-| `--yes` | With `--update`: don't ask |
+| `--yes` | With `--update` or `--self-update`: don't ask |
+| `--self-update` | Update the launcher itself to its newest release, then exit (a git clone says to run `git pull`) |
 | `--play` | Start the game (after the check or update, if given) |
 | `--game-dir <path>` | Use another Fallout 4 folder for this run (not saved) |
 | `--version` | Print the launcher's version |
@@ -111,6 +139,7 @@ Everything the launcher writes about this PC is in `local/`, which git ignores:
 | `local/backups/<time>_<mod>_<from>_to_<to>/` | Files replaced by an install, with a `manifest.json` |
 | `local/backups/config/` | A copy of each game settings file before a fix changed it |
 | `local/backups/saves/` | Save backups from **More → Back up saves now** (the five newest) |
+| `local/backups/launcher/` | The launcher's own files from before each of its updates (the three newest) |
 | `local/launcher.log` | Installs, fixes and failures |
 
 Outside `local/` it changes only the files of the mods it installs and the game settings a fix button names. It
@@ -134,6 +163,7 @@ game through Steam. **It has only been tested on Windows 11.** On Linux, Steam h
 | `f4msetup/sources.py` | Nexus and GitHub APIs, downloads |
 | `f4msetup/installer.py` | Unpack, plan, copy with backup, undo |
 | `f4msetup/checks.py` | Game checks and their fixes, the launcher swap |
+| `f4msetup/selfupdate.py` | The launcher's check for its own releases, and replacing its own files |
 | `f4msetup/steam.py`, `versions.py`, `game.py`, `settings.py` | Finding the game, reading versions, starting it, the settings file |
 | `f4msetup/core.py` | Puts it together; the window and the terminal mode both call it |
 | `f4msetup/gui.py`, `cli.py` | The window and the terminal mode |
@@ -144,7 +174,9 @@ never touch the real one or the network.
 
 Standard library only: don't add a dependency without a real need. If one is added, pin it in `requirements.txt`
 (`name==1.2.3`); the launch scripts install it into `.venv` on the next start. `launch.bat` is stored with CRLF
-line endings and `launch.sh` with LF (see `.gitattributes`); change one and you change the other.
+line endings and `launch.sh` with LF (see `.gitattributes`); keep them that way when editing them. `launch.bat`
+runs the launcher from one parenthesized block, which cmd reads whole, because `--self-update` can replace the
+batch file while it runs.
 
 When a mod's archive layout changes, the install stops with the list of files it doesn't know. Add a rule (or an
 ignore pattern) for them in `f4msetup/mods.py` and a test in `tests/test_install.py`.
@@ -160,7 +192,17 @@ ignore pattern) for them in `f4msetup/mods.py` and a test in `tests/test_install
 
 `local/settings.json` records `schemaVersion` and `writtenBy`. A file from an older version is migrated and the
 new settings are shown for confirmation. A file from a newer version makes the launcher stop and ask for an
-update (`git pull`) instead of guessing.
+update instead of guessing.
+
+### Releases
+
+Every copy of the launcher offers itself the newest GitHub release, so a release reaches everyone:
+
+- Tag the commit on `main` as `v` + `__version__` (for example `v2.1.0`); the two must match, or the update is
+  refused.
+- Publish it as a full release. Drafts and pre-releases are skipped: GitHub's "latest release" leaves them out.
+- What gets installed is GitHub's source zip of that tag, so everything the launcher needs must be committed.
+- Start the release notes with what changed for players; the launcher shows them before updating.
 
 Version 1 was a pair of PowerShell scripts with `settings.json` in the repo root; that file is read once, saved as
 `local/settings.json` and removed.
